@@ -1,10 +1,24 @@
+"""Database layer: creates the SQLite tables and fills them with synthetic data.
+
+Ownership design (the heart of the shared family account challenge):
+  - dues         -> keyed by account_id only  => shared by the whole household
+  - bookings     -> store member_id           => private to the person who made them
+  - complaints   -> store member_id           => private to the person who raised them
+"""
 import sqlite3
 from pathlib import Path
 
+
 def connect(path="data/society.db"):
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    """Open the database, create missing tables, and seed fake data on first run.
+
+    Returns a connection whose rows can be read by column name (row["amount"]).
+    Safe to call repeatedly: tables are only created if they do not exist,
+    and seed data is inserted only when the members table is empty.
+    """
+    Path(path).parent.mkdir(parents=True, exist_ok=True)   # make data/ if missing
     con = sqlite3.connect(path)
-    con.row_factory = sqlite3.Row          # lets us read columns by name
+    con.row_factory = sqlite3.Row                          # read columns by name
     con.executescript("""
     CREATE TABLE IF NOT EXISTS members(
         member_id TEXT PRIMARY KEY, account_id TEXT, name TEXT);
@@ -16,14 +30,18 @@ def connect(path="data/society.db"):
     CREATE TABLE IF NOT EXISTS complaints(
         id INTEGER PRIMARY KEY, account_id TEXT, member_id TEXT,
         category TEXT, description TEXT, status TEXT DEFAULT 'open');
-    CREATE TABLE IF NOT EXISTS operations(
-        op_id TEXT PRIMARY KEY, result TEXT);
+    CREATE TABLE IF NOT EXISTS operations(op_id TEXT PRIMARY KEY, result TEXT);
     """)
-    if not con.execute("SELECT 1 FROM members").fetchone():   # fill with fake data once
+    # operations: remembers every confirmed action by its unique id,
+    # so the same action can never be applied twice (idempotency).
+
+    if not con.execute("SELECT 1 FROM members").fetchone():   # first run only
+        # Synthetic people: Asha (M1) and Rohan (M2) share flat A101; Kiran is a different flat.
         con.executemany("INSERT INTO members VALUES(?,?,?)",
             [("M1", "A101", "Asha"), ("M2", "A101", "Rohan"), ("M3", "B204", "Kiran")])
         con.executemany("INSERT INTO dues VALUES(?,?,?)",
             [("A101", 3200, "2026-12-15"), ("B204", 0, "2026-12-15")])
+        # One existing booking by Kiran, so slot-taken and ownership tests have data.
         con.execute("INSERT INTO bookings(account_id,member_id,date,slot) "
                     "VALUES('B204','M3','2026-12-12','evening')")
         con.commit()
