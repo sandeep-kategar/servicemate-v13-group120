@@ -16,6 +16,8 @@ def connect(path="data/society.db"):
     CREATE TABLE IF NOT EXISTS complaints(
         id INTEGER PRIMARY KEY, account_id TEXT, member_id TEXT,
         category TEXT, description TEXT, status TEXT DEFAULT 'open');
+    CREATE TABLE IF NOT EXISTS operations(
+        op_id TEXT PRIMARY KEY, result TEXT);
     """)
     if not con.execute("SELECT 1 FROM members").fetchone():   # fill with fake data once
         con.executemany("INSERT INTO members VALUES(?,?,?)",
