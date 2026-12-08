@@ -1,0 +1,11 @@
+Examples (they assume TODAY is 2026-11-02, a Monday):
+MESSAGE: book the clubhouse for 2026-11-10 in the morning
+{"intents":[{"name":"book_clubhouse","slots":{"date":"2026-11-10","slot":"morning"}}]}
+MESSAGE: how much is pending, and the water pipe is leaking, please log it
+{"intents":[{"name":"check_dues","slots":{}},{"name":"raise_complaint","slots":{"category":"plumbing","description":"the water pipe is leaking"}}]}
+MESSAGE: is the clubhouse free tomorrow?
+{"intents":[{"name":"check_availability","slots":{"date":"2026-11-03"}}]}
+MESSAGE: please cancel
+{"intents":[{"name":"cancel_booking","slots":{}}]}
+MESSAGE: tell me a joke
+{"intents":[{"name":"out_of_scope","slots":{}}]}
