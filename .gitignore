@@ -223,3 +223,6 @@ __marimo__/
 .streamlit/secrets.toml
 data/
 .env
+logs/eval_scratch.jsonl
+logs/scratch.jsonl
+scratch_check.py
