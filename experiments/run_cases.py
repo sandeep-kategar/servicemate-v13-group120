@@ -35,7 +35,7 @@ def check_turn(turn, reply):
     return bad
 
 
-def run_case(case, make_llm, log, mode, workdir):
+def run_case(case, make_llm, log, mode, workdir, agent_opts=None):
     """Play one case and return its result record (pass/fail, failures, replies, tokens, latency)."""
     con = connect(str(Path(workdir) / f"{case['id']}.db"))
     for sql in case.get("setup", []):
@@ -44,7 +44,7 @@ def run_case(case, make_llm, log, mode, workdir):
     log.log("case_start", case=case["id"], category=case["category"])
     failures, replies, tokens_in, tokens_out, latency, calls = [], [], 0, 0, 0.0, 0
     for s in case["sessions"]:
-        agent = Agent(con, log, make_llm(), s["member"], s["date"], mode=mode)         # a fresh program start
+        agent = Agent(con, log, make_llm(), s["member"], s["date"], mode=mode, **(agent_opts or {}))         # a fresh program start
         for turn in s["turns"]:
             t0 = time.time()
             reply = agent.handle(turn["say"])
@@ -76,6 +76,8 @@ def main():
     p.add_argument("--mode", default="react", choices=["react", "baseline"])
     p.add_argument("--label", default="run")
     p.add_argument("--log", default=None, help="log file (default logs/<label>.jsonl)")
+    p.add_argument("--no-fast", action="store_true", help="switch the fast path OFF (every message calls the model); used to measure the optimisation")
+    p.add_argument("--prompt", default=None, help="prompt file name, e.g. system_v3.txt (default: the agent's default)")
     p.add_argument("--only", default=None, help="run only case ids that start with this text, e.g. C or S03")
     p.add_argument("--fake", action="store_true", help="use the rule-based fake model (dry run of this runner only)")
     a = p.parse_args()
@@ -89,10 +91,15 @@ def main():
     else:
         from servicemate.llm import OllamaLLM
         make_llm = lambda: OllamaLLM(log, a.model)
+    opts = {}
+    if a.no_fast:
+        opts["fast_path"] = False
+    if a.prompt:
+        opts["prompt"] = a.prompt
     results = []
     with tempfile.TemporaryDirectory() as tmp:
         for c in cases:
-            r = run_case(c, make_llm, log, a.mode, tmp)
+            r = run_case(c, make_llm, log, a.mode, tmp, opts)
             results.append(r)
             print(f"{'PASS' if r['passed'] else 'FAIL'} {r['id']} {r['what']}  [{r['latency_s']}s, in={r['tokens_in']} out={r['tokens_out']}]")
             for f in r["failures"]:
@@ -110,7 +117,7 @@ def main():
           f"time={round(sum(r['latency_s'] for r in results))}s")
     out = Path("results")
     out.mkdir(exist_ok=True)
-    json.dump({"label": a.label, "model": a.model, "mode": a.mode, "results": results},
+    json.dump({"label": a.label, "model": a.model, "mode": a.mode, "options": opts, "results": results},
               open(out / f"{a.label}.json", "w", encoding="utf-8"), indent=1)
     with open(out / f"{a.label}.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)

@@ -1,0 +1,21 @@
+{
+  "course": "AIMLCZG521 Conversational AI - Group Assignment 1",
+  "group": 120,
+  "variant": "V13",
+  "repo": "https://github.com/sandeep-kategar/servicemate-v13-group120",
+  "video": "FILL: Microsoft Stream link",
+  "tag": "assignment-1",
+  "members": [
+    {"name": "FILL name 1 (team leader)", "bits_id": "FILL", "github": "sandeep-kategar",
+     "owned": "FILL: e.g. design notes, tools, db, agent, memory, experiments",
+     "files": "FILL: files or functions",
+     "commits": "FILL: link(s) to commits or PRs", "video_time": "FILL: mm:ss-mm:ss",
+     "testing": "FILL: tests or evaluation activity", "reviewed": "FILL: whose work you reviewed"},
+    {"name": "FILL name 2", "bits_id": "FILL", "github": "FILL", "owned": "FILL", "files": "FILL", "commits": "FILL", "video_time": "FILL", "testing": "FILL", "reviewed": "FILL"},
+    {"name": "FILL name 3", "bits_id": "FILL", "github": "FILL", "owned": "FILL", "files": "FILL", "commits": "FILL", "video_time": "FILL", "testing": "FILL", "reviewed": "FILL"},
+    {"name": "FILL name 4", "bits_id": "FILL", "github": "FILL", "owned": "FILL", "files": "FILL", "commits": "FILL", "video_time": "FILL", "testing": "FILL", "reviewed": "FILL"}
+  ],
+  "ai_assistance": "Claude (Anthropic) was used as a coding and writing assistant: it drafted most of the code in this repository step by step with the team leader, wrote comments and tests, and drafted the report text. All design choices were discussed with, and run and checked by, the team members. FILL: each member to add what they personally wrote, changed or verified.",
+  "price_per_million_tokens_usd": {"input": 0.15, "output": 0.60, "note": "ILLUSTRATIVE price for a hosted small model; replace with the price you choose to assume"},
+  "workload": {"conversations_per_day": 300, "note": "ASSUMPTION: a 300-flat society where about one flat in one uses the desk each day"}
+}

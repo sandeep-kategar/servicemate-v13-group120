@@ -75,7 +75,7 @@ def main():
     ap.add_argument("--temperature", type=float, default=0.0)
     ap.add_argument("--repeats", type=int, default=1)
     ap.add_argument("--ground", choices=["on", "off"], default="on")   # code check that drops unsupported values
-    ap.add_argument("--log", default="logs/eval_scratch.jsonl")
+    ap.add_argument("--log", default="logs/eval.jsonl")
     args = ap.parse_args()
 
     cases = json.loads(Path("tests/understanding_cases.json").read_text(encoding="utf-8"))
@@ -108,6 +108,16 @@ def main():
         if rec["run"] == logger.run and rec["kind"] == "llm":      # only this run's model calls
             in_tok += rec["prompt_tokens"]; out_tok += rec["output_tokens"]
     print(f"  tokens in={in_tok} out={out_tok} (all repeats; per repeat in={in_tok // args.repeats})")
+
+    # --- keep the numbers for the report builder ---
+    Path("results").mkdir(exist_ok=True)
+    Path(f"results/eval_{args.label}.json").write_text(json.dumps({
+        "label": args.label, "model": args.model, "prompt": args.prompt, "fewshot": args.fewshot,
+        "temperature": args.temperature, "ground": args.ground, "repeats": args.repeats,
+        "by_kind": {k: {"cases": v[0], "intent_exact": v[1], "slots_right": v[2], "slots_total": v[3], "invented": v[4]}
+                    for k, v in last.items()},
+        "intent_exact_mean": statistics.mean(exact_pct), "slot_acc_mean": statistics.mean(slot_pct),
+        "invented_per_repeat": invented_total, "tokens_in": in_tok, "tokens_out": out_tok}, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

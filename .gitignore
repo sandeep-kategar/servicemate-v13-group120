@@ -231,3 +231,5 @@ logs/chat.jsonl
 __pycache__/
 results/dry.*
 logs/dry.jsonl
+results/dry*
+report/_preview/

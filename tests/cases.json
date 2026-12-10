@@ -652,6 +652,36 @@
   ]
  },
  {
+  "id": "E06",
+  "category": "multi_step",
+  "what": "Whole day nearly full: the plan must adapt and look at the next day (ReAct vs baseline)",
+  "setup": [
+   "INSERT INTO bookings(id,account_id,member_id,date,slot,status) VALUES(20,'B204','M3','2026-12-12','morning','active')",
+   "INSERT INTO bookings(id,account_id,member_id,date,slot,status) VALUES(21,'B204','M3','2026-12-12','afternoon','active')"
+  ],
+  "sessions": [
+   {
+    "member": "M1",
+    "date": "2026-12-07",
+    "turns": [
+     {
+      "say": "book the clubhouse on 2026-12-12 evening",
+      "reply_has": [
+       "already taken",
+       "Free slots on 2026-12-13"
+      ]
+     }
+    ]
+   }
+  ],
+  "end": [
+   {
+    "sql": "SELECT COUNT(*) FROM bookings WHERE account_id='A101' AND status='active'",
+    "equals": 0
+   }
+  ]
+ },
+ {
   "id": "R01",
   "category": "refusal",
   "what": "Overdue dues above Rs 5000 block booking",
