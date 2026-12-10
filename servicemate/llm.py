@@ -4,10 +4,12 @@ Keeping all model access in this one file means we can swap the model, or the
 whole provider, without touching the rest of the system.
 """
 import json
+import os
 import time
 import urllib.request
 
-OLLAMA_URL = "http://localhost:11434"
+# Where the Ollama server runs. Set OLLAMA_URL if it is not on this machine (see .env.example).
+OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 
 
 class OllamaLLM:

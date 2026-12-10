@@ -1,0 +1,38 @@
+id,category,passed,tokens_in,tokens_out,llm_calls,latency_s,failures
+S01,simple,True,532,18,1,3.0,
+S02,simple,False,546,16,1,2.9,2026-12-07 'is the clubhouse free on 2026-12-12?': reply lacks 'Free slots on 2026-12-12' | 2026-12-07 'is the clubhouse free on 2026-12-12?': reply lacks 'morning'
+S03,simple,True,944,155,3,12.2,
+S04,simple,True,533,24,1,3.1,
+S05,simple,True,542,31,1,3.5,
+S06,simple,True,0,0,0,0.0,
+M01,missing,True,399,113,2,8.4,
+M02,missing,True,532,26,1,3.2,
+M03,missing,True,0,0,0,0.0,
+M04,missing,True,534,16,1,2.9,
+X01,multi_ask,False,1721,25,3,8.3,2026-12-07 'check my dues and is the clubhouse free on 2026-12-12?': reply lacks 'Rs 3200' | 2026-12-07 'check my dues and is the clubhouse free on 2026-12-12?': reply lacks 'Free slots on 2026-12-12'
+X02,multi_ask,False,949,147,3,12.1,no reply contains 'Rs 3200'
+X03,multi_ask,False,545,32,1,3.4,no reply contains 'Rs 3200'
+O01,out_of_scope,False,1679,24,3,8.3,2026-12-07 'what is the cricket score today?': reply lacks 'can only help'
+O02,out_of_scope,False,537,34,1,3.5,2026-12-07 'book me a table at a restaurant tonight': reply lacks 'can only help'
+O03,out_of_scope,True,0,0,0,0.0,
+O04,out_of_scope,True,0,0,0,0.0,
+O05,out_of_scope,False,1104,23,2,5.6,2026-12-07 'what is the weather today?': reply lacks 'can only help'
+E01,multi_step,True,940,166,3,12.5,
+E02,multi_step,False,1559,200,4,16.0,"2026-12-07 'cancel booking 2': reply lacks 'Please confirm' | 2026-12-07 'yes': reply lacks 'Cancelled booking #2' | end state: SELECT status FROM bookings WHERE id=2 gave active, expected cancelled"
+E03,multi_step,True,944,152,3,12.0,
+E04,multi_step,True,944,152,3,12.0,
+E05,multi_step,True,944,152,3,12.1,
+E06,multi_step,True,934,147,3,12.0,
+R01,refusal,True,944,153,3,12.3,
+R02,refusal,True,944,153,3,12.2,
+R03,refusal,True,944,160,3,12.4,
+R04,refusal,True,533,24,1,3.2,
+R05,refusal,True,733,94,2,8.1,
+R06,refusal,True,534,21,1,3.2,
+F01,family,True,532,18,1,3.0,
+F02,family,True,533,24,1,3.2,
+F03,family,False,1072,51,2,6.6,2026-12-07 'our parking slot is P-17': reply lacks 'Shall I save' | 2026-12-07 'yes': reply lacks 'Saved' | 2026-12-08 'what is our parking slot?': reply lacks 'P-17'
+F04,family,False,534,24,1,3.3,2026-12-07 'my preferred slot is evening': reply lacks 'Shall I save' | 2026-12-07 'yes': reply lacks 'Saved'
+F05,family,True,537,27,1,3.3,
+C01,returning,False,2143,94,4,15.4,2026-12-07 'our parking slot is P-17': reply lacks 'Shall I save' | 2026-12-07 'yes': reply lacks 'Saved' | 2026-12-08 'our parking slot is now P-21': reply lacks 'Shall I save' | 2026-12-08 'yes': reply lacks 'replaced' | 2026-12-09 'what is our parking slot?': reply lacks 'P-21' | 2026-12-10 'forget our parking slot': reply lacks 'forget'
+C02,returning,False,2157,115,4,19.0,2026-12-07 'my preferred slot is evening': reply lacks 'Shall I save' | 2026-12-07 'yes': reply lacks 'Saved' | 2026-12-08 'book the clubhouse on 2026-12-20': reply lacks 'prefer evening' | 2026-12-09 'my preferred slot is now morning': reply lacks 'Shall I save' | 2026-12-09 'yes': reply lacks 'replaced' | 2026-12-10 'book the clubhouse on 2026-12-21': reply lacks 'prefer morning'

@@ -1,0 +1,115 @@
+{
+ "retrieval": {
+  "recency": {
+   "top1": 0,
+   "top3": 1,
+   "queries": 7
+  },
+  "hybrid": {
+   "top1": 6,
+   "top3": 6,
+   "queries": 7
+  }
+ },
+ "budget": [
+  {
+   "budget": 400,
+   "priority": {
+    "tokens_after": 259,
+    "state_kept": true,
+    "best_memory_kept": true,
+    "memory_lines": 10,
+    "history_lines": 8
+   },
+   "naive": {
+    "tokens_after": 259,
+    "state_kept": true,
+    "best_memory_kept": true,
+    "memory_lines": 10,
+    "history_lines": 8
+   }
+  },
+  {
+   "budget": 250,
+   "priority": {
+    "tokens_after": 239,
+    "state_kept": true,
+    "best_memory_kept": true,
+    "memory_lines": 10,
+    "history_lines": 7
+   },
+   "naive": {
+    "tokens_after": 250,
+    "state_kept": true,
+    "best_memory_kept": false,
+    "memory_lines": 8,
+    "history_lines": 8
+   }
+  },
+  {
+   "budget": 150,
+   "priority": {
+    "tokens_after": 141,
+    "state_kept": true,
+    "best_memory_kept": true,
+    "memory_lines": 10,
+    "history_lines": 2
+   },
+   "naive": {
+    "tokens_after": 136,
+    "state_kept": true,
+    "best_memory_kept": false,
+    "memory_lines": 0,
+    "history_lines": 6
+   }
+  },
+  {
+   "budget": 100,
+   "priority": {
+    "tokens_after": 96,
+    "state_kept": true,
+    "best_memory_kept": true,
+    "memory_lines": 6,
+    "history_lines": 2
+   },
+   "naive": {
+    "tokens_after": 96,
+    "state_kept": true,
+    "best_memory_kept": false,
+    "memory_lines": 0,
+    "history_lines": 4
+   }
+  },
+  {
+   "budget": 60,
+   "priority": {
+    "tokens_after": 42,
+    "state_kept": true,
+    "best_memory_kept": true,
+    "memory_lines": 1,
+    "history_lines": 1
+   },
+   "naive": {
+    "tokens_after": 57,
+    "state_kept": true,
+    "best_memory_kept": false,
+    "memory_lines": 0,
+    "history_lines": 2
+   }
+  }
+ ],
+ "short_term": {
+  "full": {
+   "tokens": 149,
+   "remembers_first_request": true
+  },
+  "window": {
+   "tokens": 49,
+   "remembers_first_request": false
+  },
+  "summary": {
+   "tokens": 105,
+   "remembers_first_request": true
+  }
+ }
+}

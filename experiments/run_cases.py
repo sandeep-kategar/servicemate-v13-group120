@@ -84,6 +84,7 @@ def main():
     cases = [c for c in json.load(open(a.cases, encoding="utf-8")) if not a.only or c["id"].startswith(a.only)]
     log_path = a.log or f"logs/{a.label}.jsonl"
     Path(log_path).parent.mkdir(parents=True, exist_ok=True)
+    Path(log_path).write_text("", encoding="utf-8")          # a fresh log, so it holds exactly this run and nothing else
     log = Logger(log_path, a.label)
     if a.fake:
         from tests.fake_llm import FakeLLM

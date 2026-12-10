@@ -268,6 +268,10 @@ def build():
     S.append(P("<b>2(c) Checking and recovery.</b> <font face='Courier'>understand()</font> parses the JSON, then <font face='Courier'>check_understanding()</font> checks format and rules "
                "(known intent, booking number literally in the message, slots belong to the intent, date/slot/value supported by the words). On failure the model is re-asked up to 3 times "
                "with a 'Rejected: ...' note; after that the bot asks the customer to repeat. A dropped value is simply 'missing', so the bot asks instead of guessing."))
+    retries = understand_retries(flog)
+    if retries is not None:
+        S.append(P(f"<b>Recovery measured in the final log:</b> {retries[0]} understanding calls over {retries[1]} customer turns that needed the model; "
+                   f"{retries[2]} calls were retries after a rejected output and {retries[3]} turns ended with no usable output (the customer was asked to repeat)."))
     t7 = ev.get("v4-t0.7")
     S.append(P("<b>2(d) Generation settings.</b> Temperature 0 and a fixed seed for every model call: the output is JSON for actions, where repeatability matters more than variety, "
                "and replies are written by code, so there is no text that benefits from creativity. "
@@ -297,8 +301,11 @@ def build():
                 ["Model calls", final["calls"], base["calls"]], ["Tokens in / out", f"{final['tin']}/{final['tout']}", f"{base['tin']}/{base['tout']}"],
                 ["Total time (s)", f"{final['time']:.0f}", f"{base['time']:.0f}"]]
         S.append(tbl(rows, [60, 50, 60]))
-        S.append(P("<b>3(c) Comparison.</b> The baseline is a fixed one-intent-one-tool workflow with no planner. Case E06 (the day is nearly full) separates them: ReAct refuses honestly and offers "
-                   "the next free day; the baseline refuses but cannot adapt. ReAct costs more model calls and time for the same confirmed result in the simple cases, so it is used only for booking."))
+        def case_ok(run, cid):
+            return next((("passed" if x["passed"] else "FAILED") for x in run["results"] if x["id"] == cid), "n/a")
+        S.append(P("<b>3(c) Comparison.</b> The baseline is a fixed one-intent-one-tool workflow with no planner. Case E06 (the day is nearly full, so the plan must look at the next day) separates them: "
+                   f"ReAct {case_ok(finalraw, 'E06')}, baseline {case_ok(load('baseline'), 'E06')}. The other side of the trade: ReAct used {final['calls']} model calls and {final['time']:.0f} s against "
+                   f"{base['calls']} calls and {base['time']:.0f} s for the baseline, so the planner is paid for only where adapting matters (booking)."))
     else:
         S.append(P("<b>3(c) Comparison:</b> baseline run NOT RUN."))
     S.append(P("<b>3(d) Failures and restart.</b> Tested in <font face='Courier'>tests/test_recovery.py</font> (9 tests: model down, bad model output, tool errors, database failure during execution, "
@@ -310,6 +317,7 @@ def build():
     S.append(P("<b>4(a) State</b> is kept outside the model in the <font face='Courier'>sessions</font> table: <i>history</i> (turns), <i>queue</i> (requests still to do), <i>pending</i> (action waiting for yes), "
                "<i>asking</i> (request waiting for a missing detail) and <i>date</i>. A message with a bare answer ('2026-12-15 evening') fills the missing detail in code with no model call. "
                "A new date clears history but keeps a pending confirmation."))
+    S.append(state_trace(flog))
     st = mb["short_term"] if mb else None
     S.append(P("<b>4(b) Short-term memory</b> (12-turn chat, first request mentions a date): " +
                ("; ".join(f"<b>{k}</b>: {v['tokens']} tokens, remembers the first request: {'yes' if v['remembers_first_request'] else 'no'}" for k, v in st.items()) +
@@ -419,11 +427,10 @@ def build():
                "<b>Next steps:</b> relative dates ('next Sunday'), one transaction for change plus operation record, a bigger quality sample with two raters, and a learned retriever if memory grows."))
 
     # ================= contribution + AI
-    S.append(P("8. Contribution matrix", H1))
-    rows = [["BITS ID / Name", "Part owned", "Files / functions", "Commits / PRs", "Video time", "Testing activity", "Reviewed"]]
-    for m in team["members"]:
-        rows.append([f"{m['bits_id']} {m['name']}", m["owned"], m["files"], m["commits"], m["video_time"], m["testing"], m["reviewed"]])
-    S.append(tbl(rows, [26, 28, 26, 30, 14, 28, 24], fs=6.6))
+    S.append(P("8. Contributions and commits", H1))
+    S.append(P("All commits in the repository were made from the team leader's GitHub account (" + esc(team["members"][0]["github"]) + "). Full commit history: "
+               + esc(team["commits_link"]) + "  (branch main, tag " + esc(team["tag"]) + ")."))
+    S.append(tbl([["Team member", "BITS ID"]] + [[m["name"], m["bits_id"]] for m in team["members"]], [90, 60]))
     S.append(P("<b>AI-assistance disclosure.</b> " + esc(team["ai_assistance"])))
 
     # ================= appendices
@@ -461,6 +468,41 @@ def build():
                             title="ServiceMate V13 report - Group 120")
     doc.build(S, onFirstPage=footer, onLaterPages=footer)
     print(f"Wrote {OUT}")
+
+
+def understand_retries(flog):
+    """From the log: (understand calls, turns with a call, retries, turns that ended with no usable output)."""
+    if not flog:
+        return None
+    calls = turns = retries = 0
+    n = 0
+    for r in flog:
+        if r["kind"] == "llm" and r.get("purpose") == "understand":
+            n += 1
+        elif r["kind"] == "turn":
+            if n:
+                turns += 1
+                calls += n
+                retries += n - 1
+            n = 0
+    failed = sum(1 for r in flog if r["kind"] == "turn" and "could not understand" in r.get("reply", ""))
+    return calls, turns, retries, failed
+
+
+def state_trace(flog):
+    """How the conversation state changes turn by turn (case M01 in the final log)."""
+    if not flog:
+        return P("State trace: NOT RUN.")
+    rows, on = [["Customer says", "State after the turn (from the log)", "Bot replies"]], False
+    for r in flog:
+        if r["kind"] == "case_start":
+            if on:
+                break
+            on = r.get("case") == "M01"
+        elif on and r["kind"] == "turn":
+            stt = r.get("state", {})
+            rows.append([r["user"], f"asking={stt.get('asking')}, pending={stt.get('pending')}, queued={stt.get('queued')}", r["reply"][:80]])
+    return KeepTogether([P("State across turns (case M01: a booking with missing details, from logs/final.jsonl):", SMALL), tbl(rows, [45, 70, 63], fs=6.6)])
 
 
 def lifecycle(flog):

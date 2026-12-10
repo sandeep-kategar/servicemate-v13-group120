@@ -79,6 +79,8 @@ def main():
     args = ap.parse_args()
 
     cases = json.loads(Path("tests/understanding_cases.json").read_text(encoding="utf-8"))
+    log_file = Path(args.log)
+    lines_before = len(log_file.read_text(encoding="utf-8").splitlines()) if log_file.exists() else 0   # a repeated run must not double count
     logger = Logger(args.log, run=f"understand:{args.label}")   # tags every log line with this run
     llm = OllamaLLM(logger, args.model)
 
@@ -103,7 +105,7 @@ def main():
 
     # --- tokens come from the LOG, not from memory, so the numbers are traceable ---
     in_tok = out_tok = 0
-    for line in Path(args.log).read_text(encoding="utf-8").splitlines():
+    for line in Path(args.log).read_text(encoding="utf-8").splitlines()[lines_before:]:
         rec = json.loads(line)
         if rec["run"] == logger.run and rec["kind"] == "llm":      # only this run's model calls
             in_tok += rec["prompt_tokens"]; out_tok += rec["output_tokens"]
