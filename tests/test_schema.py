@@ -46,3 +46,11 @@ def test_real_complaint_is_kept():
 def test_grounding_can_be_switched_off_for_comparison():
     # PROVES: the experiment can compare with and without the improvement.
     assert check("book_clubhouse", {"date": "2026-12-07"}, "I want to book the clubhouse", ground=False) == {"date": "2026-12-07"}
+
+
+def test_question_is_not_saved_as_a_fact():
+    # PROVES: "what is our parking slot?" read as 'remember' by the model becomes a recall (found in the first real chat).
+    clean, errors = check_understanding(
+        {"intents": [{"name": "remember", "slots": {"key": "parking_slot", "value": "our parking slot"}}]},
+        "what is our parking slot?")
+    assert clean[0]["name"] == "recall" and clean[0]["slots"] == {}

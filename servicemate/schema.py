@@ -21,6 +21,8 @@ REQUIRED = {"check_availability": ["date"], "book_clubhouse": ["date", "slot"],
 COMPLAINT_FILLER = {"i", "have", "a", "an", "complaint", "complain", "want", "to", "make", "raise", "file", "register",
                     "lodge", "log", "like", "would", "need", "there", "is", "problem", "issue", "my", "we", "wish",
                     "please", "about", "something", "some", "the", "it", "of"}
+# A question ("what is our parking slot?") asks to be told something; it is never a request to save something.
+QUESTION = re.compile(r"^\s*(what|which|where|who|do you|did you|can you tell|tell me|is there|show)\b|\?\s*$", re.I)
 MONTHS = "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec"
 # A date may only be kept if the customer wrote a date or a relative day word.
 DATE_WORDS = re.compile(
@@ -56,6 +58,7 @@ def check_understanding(obj, user_text, ground=True):
       - keep a slot (morning/...) only if the customer said that word,
       - keep a date only if the customer wrote a date or a day word like 'tomorrow',
       - keep a remembered value only if it appears in the customer's words,
+      - turn a question ("what is our parking slot?") that was read as 'remember' into 'recall',
       - drop a "complaint" description that only announces a complaint ("I have a complaint").
     A dropped value is simply 'missing', so the bot asks the customer instead of guessing.
     """
@@ -80,6 +83,9 @@ def check_understanding(obj, user_text, ground=True):
                 slots["booking_id"] = digits
             else:
                 del slots["booking_id"]
+        if ground and it["name"] == "remember" and QUESTION.search(user_text):
+            it = {"name": "recall", "slots": {}}             # a small model often mistakes "what is our X?" for "remember X"
+            slots = {}
         if ground:
             slots = {k: v for k, v in slots.items() if k in INTENT_SLOTS[it["name"]]}
             if "slot" in slots:
