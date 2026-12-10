@@ -229,3 +229,5 @@ scratch_check.py
 logs/chat.jsonl
 *.pyc
 __pycache__/
+results/dry.*
+logs/dry.jsonl
