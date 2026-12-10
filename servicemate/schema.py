@@ -17,6 +17,10 @@ INTENT_SLOTS = {"check_availability": ["date"], "book_clubhouse": ["date", "slot
 REQUIRED = {"check_availability": ["date"], "book_clubhouse": ["date", "slot"],
             "cancel_booking": ["booking_id"], "raise_complaint": ["category", "description"],
             "remember": ["key", "value"], "forget": ["target"]}
+# Words that only announce a complaint without describing any problem.
+COMPLAINT_FILLER = {"i", "have", "a", "an", "complaint", "complain", "want", "to", "make", "raise", "file", "register",
+                    "lodge", "log", "like", "would", "need", "there", "is", "problem", "issue", "my", "we", "wish",
+                    "please", "about", "something", "some", "the", "it", "of"}
 MONTHS = "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec"
 # A date may only be kept if the customer wrote a date or a relative day word.
 DATE_WORDS = re.compile(
@@ -51,7 +55,8 @@ def check_understanding(obj, user_text, ground=True):
       - keep only the slots that belong to the intent,
       - keep a slot (morning/...) only if the customer said that word,
       - keep a date only if the customer wrote a date or a day word like 'tomorrow',
-      - keep a remembered value only if it appears in the customer's words.
+      - keep a remembered value only if it appears in the customer's words,
+      - drop a "complaint" description that only announces a complaint ("I have a complaint").
     A dropped value is simply 'missing', so the bot asks the customer instead of guessing.
     """
     errors, clean = [], []
@@ -85,6 +90,11 @@ def check_understanding(obj, user_text, ground=True):
                 del slots["date"]
             if "value" in slots and slots["value"].lower() not in low:
                 del slots["value"]
+            if it["name"] == "raise_complaint" and "description" in slots:
+                rest = re.sub(r"[^a-z ]", " ", slots["description"].lower()).split()
+                if all(w in COMPLAINT_FILLER for w in rest):      # "I have a complaint" says nothing about the problem
+                    del slots["description"]
+                    slots.pop("category", None)
         clean.append({"name": it["name"], "slots": slots})
     return clean, errors
 

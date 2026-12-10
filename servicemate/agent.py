@@ -27,6 +27,7 @@ from .tools import CATEGORIES, SLOTS, Tools
 from .understand import understand
 
 PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
+DEFAULT_PROMPT = "system_v4.txt"   # v4 beat v3 on 27 cases (26/27 intent, 19/19 slots, 0 invented values)
 INPUT_BUDGET = 1800      # estimated tokens for the whole prompt; with 250 reserved for the reply it fits a 2048 window
 MAX_STEPS = 5            # stopping rule of the ReAct loop
 YES = re.compile(r"^\s*(yes|y|confirm|ok|okay|sure|haan|ha|go ahead|please do)\b[\s.!]*$", re.I)
@@ -87,7 +88,7 @@ class Metered:
 
 
 class Agent:
-    def __init__(self, con, logger, llm, member_id, today, prompt="system_v3.txt", mode="react",
+    def __init__(self, con, logger, llm, member_id, today, prompt=DEFAULT_PROMPT, mode="react",
                  fast_path=True, strategy="summary", window=4, ground=True, use_context=True, fewshot=None):
         """One customer, one session date.
 
@@ -290,8 +291,10 @@ class Agent:
             self.last["no_store"] = True
             return self.memory.describe()
         if name == "raise_complaint":
-            if slots.get("description") and slots.get("category") not in CATEGORIES:
-                slots["category"] = infer_category(slots["description"])     # code rule, not a model guess
+            if slots.get("description"):
+                inferred = infer_category(slots["description"])              # code rule, not a model guess
+                if slots.get("category") not in CATEGORIES or (slots["category"] == "other" and inferred != "other"):
+                    slots["category"] = inferred
             if slots.get("description") and slots["description"].lower() not in COMMON:
                 self.logger.add_secrets(slots["description"])      # complaint text is personal: keep it out of the log
         need = schema.missing({"name": name, "slots": slots})
