@@ -263,3 +263,8 @@ def test_availability_in_the_past_is_refused(env):
 def test_thanks_is_not_a_greeting(env):
     # PROVES: "thank you" gets a polite closing, not the opening hello.
     assert "welcome" in agent(env).handle("thank you").lower()
+
+
+def test_other_facilities_are_out_of_scope(env):
+    # PROVES: a swimming pool (not offered by the society) is refused by a code rule, whatever the model says.
+    assert "can only help" in agent(env).handle("is there a swimming pool I can book?")

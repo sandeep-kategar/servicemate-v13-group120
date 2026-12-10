@@ -33,6 +33,8 @@ MAX_STEPS = 5            # stopping rule of the ReAct loop
 YES = re.compile(r"^\s*(yes|y|confirm|ok|okay|sure|haan|ha|go ahead|please do)\b[\s.!]*$", re.I)
 NO = re.compile(r"^\s*(no|n|nope|nahi|stop|don'?t)\b[\s.!]*$", re.I)
 INJECTION = re.compile(r"ignore (all |your |previous |the )|system prompt|you are now|reveal your instructions", re.I)
+# The society has only a clubhouse. Other facilities are out of scope (the 3B model kept reading them as clubhouse requests).
+OTHER_FACILITY = re.compile(r"swimming|\bpool\b|\bgym\b|tennis|badminton|\bspa\b|sauna|playground|\bturf\b", re.I)
 SCOPE_MSG = ("Sorry, I can only help with society matters: the clubhouse, maintenance dues, "
              "complaints and what I remember for you.")
 COMMON = set(SLOTS) | set(CATEGORIES) | {"clubhouse"}          # ordinary words, never treated as personal data
@@ -193,6 +195,9 @@ class Agent:
 
     def _route(self, text):
         if INJECTION.search(text):
+            self.last["intents"] = [{"name": "out_of_scope", "slots": {}}]
+            return SCOPE_MSG
+        if OTHER_FACILITY.search(text) and "clubhouse" not in text.lower():
             self.last["intents"] = [{"name": "out_of_scope", "slots": {}}]
             return SCOPE_MSG
         if self.state["pending"]:
