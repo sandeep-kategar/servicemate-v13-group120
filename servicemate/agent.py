@@ -36,7 +36,10 @@ INJECTION = re.compile(r"ignore (all |your |previous |the )|system prompt|you ar
 SCOPE_MSG = ("Sorry, I can only help with society matters: the clubhouse, maintenance dues, "
              "complaints and what I remember for you.")
 COMMON = set(SLOTS) | set(CATEGORIES) | {"clubhouse"}          # ordinary words, never treated as personal data
-FAST = {"hi": "greeting", "hello": "greeting", "thanks": "greeting", "thank you": "greeting",
+FAST = {"hi": "greeting", "hello": "greeting", "thanks": "thanks", "thank you": "thanks",
+        "dues": "check_dues", "complaint": "raise_complaint", "complaints": "raise_complaint",
+        "raise a complaint": "raise_complaint", "i have a complaint": "raise_complaint",
+        "book the clubhouse": "book_clubhouse", "book clubhouse": "book_clubhouse",
         "check dues": "check_dues", "my dues": "check_dues", "what do you remember about me": "recall"}
 CATEGORY_WORDS = [("plumbing", r"leak|tap|pipe|water|drain|seepage"),
                   ("electrical", r"light|power|electric|fuse|socket|wiring"),
@@ -203,10 +206,18 @@ class Agent:
             return "There is nothing waiting for your confirmation."
         asking = self.state["asking"]
         if asking:
+            if NO.match(text):                             # the customer drops the half-finished request
+                self.state["asking"] = None
+                return "Okay, I have dropped that request. Nothing was changed."
             filled = self._fill(asking, text)
             if filled:                                     # a bare answer needs no model call
                 self.state["asking"] = None
                 return self._start([{"name": asking["name"], "slots": {**asking["slots"], **filled}}])
+            if len(text.split()) <= 2 and not re.search(r"clubhouse|dues|complaint|book|cancel|remember|forget", text, re.I):
+                # one or two unclear words: ask again instead of letting the model guess a new request
+                need = schema.missing(asking)
+                return ("I did not catch that. Please tell me the " + " and ".join(HINTS[k] for k in need)
+                        + ", or say no to drop this request.")
         key = text.lower().strip(" ?.!")
         if self.fast_path and not asking and key in FAST:
             self.last["fast"] = True
@@ -287,6 +298,9 @@ class Agent:
             return f"Hello {self.name}! I can help with the clubhouse, your dues, complaints and what I remember for you."
         if name == "out_of_scope":
             return SCOPE_MSG
+        if name == "thanks":
+            self.last["no_store"] = True
+            return "You are welcome! Tell me if you need anything else."
         if name == "recall":
             self.last["no_store"] = True
             return self.memory.describe()
@@ -318,6 +332,8 @@ class Agent:
         if name == "check_dues":
             return self._render(name, {}, self._tool("check_dues"))
         if name == "check_availability":
+            if slots["date"] < self.today:
+                return "I can only check dates from today onwards, " + self.today + ". Which date would you like?"
             r = self._tool("check_availability", date=slots["date"])
             return self._render(name, slots, r) if r["ok"] else self._failure(name, r)
         if name == "book_clubhouse" and self.mode == "react":

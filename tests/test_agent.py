@@ -228,3 +228,38 @@ def test_budget_cuts_old_history_first_and_keeps_saved_facts(env):
     assert kept["state"] and len(kept["memory"]) == 3 and report["after"] <= 400
     assert report["cut"].get("history", 0) > 0 and "memory" not in report["cut"]
     assert naive["memory"] == []                      # the alternative loses all saved facts
+
+
+# ---------- found in the first real-model chat: one-word replies and past dates ----------
+
+def test_one_word_complaint_asks_for_the_problem(env):
+    # PROVES: "complaints" starts a complaint (asks for the problem) instead of being read as something else.
+    a = agent(env)
+    assert "problem" in a.handle("complaints").lower()
+
+
+def test_unclear_short_reply_is_asked_again_not_reinterpreted(env):
+    # PROVES: while a date is awaited, "sunday" does not turn into a new request such as a cancellation.
+    a = agent(env)
+    a.handle("I want to book the clubhouse")
+    reply = a.handle("sunday")
+    assert "date" in reply.lower() and "cancel" not in reply.lower()
+
+
+def test_no_drops_a_half_finished_request(env):
+    # PROVES: the customer can walk away from a question with "no", and nothing changes.
+    a = agent(env)
+    a.handle("I want to book the clubhouse")
+    assert "dropped" in a.handle("no").lower() and active(env[0]) == 1
+
+
+def test_availability_in_the_past_is_refused(env):
+    # PROVES: a date before the session date is not looked up.
+    a = agent(env)
+    a.handle("is the clubhouse free?")
+    assert "today onwards" in a.handle("1993-02-15")
+
+
+def test_thanks_is_not_a_greeting(env):
+    # PROVES: "thank you" gets a polite closing, not the opening hello.
+    assert "welcome" in agent(env).handle("thank you").lower()
