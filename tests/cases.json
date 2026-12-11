@@ -1096,7 +1096,7 @@
  {
   "id": "C02",
   "category": "returning",
-  "what": "4 sessions: private preference used to help, then changed",
+  "what": "4 sessions: private preference used, a past booking remembered as an event, then the preference changed",
   "setup": [],
   "sessions": [
    {
@@ -1126,6 +1126,18 @@
       "reply_has": [
        "prefer evening"
       ]
+     },
+     {
+      "say": "evening",
+      "reply_has": [
+       "Please confirm"
+      ]
+     },
+     {
+      "say": "yes",
+      "reply_has": [
+       "Booked"
+      ]
      }
     ]
    },
@@ -1151,6 +1163,12 @@
     "member": "M1",
     "date": "2026-12-10",
     "turns": [
+     {
+      "say": "what do you remember about me?",
+      "reply_has": [
+       "earlier: book clubhouse on 2026-12-08"
+      ]
+     },
      {
       "say": "book the clubhouse on 2026-12-21",
       "reply_has": [
