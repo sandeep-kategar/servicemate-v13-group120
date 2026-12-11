@@ -48,10 +48,8 @@ personal values are redacted at write time). The report numbers are read from th
 
 ## Report
 
-    python report/build_report.py --quality-sheet     # writes report/quality_sheet.csv; rate the replies
-    python report/build_report.py                     # writes report/report.pdf
-
-`report/team.json` holds the team details; screenshots go in `report/screens/`.
+The technical report is written by hand (`report.pdf`, submitted with this repository). Its numbers come from `results/*.json|csv` and `logs/*.jsonl`
+produced by the commands above. Screenshots are kept in `report/screens/`.
 
 ## Project layout
 

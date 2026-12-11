@@ -232,7 +232,6 @@ __pycache__/
 results/dry.*
 logs/dry.jsonl
 results/dry*
-report/_preview/
 logs/practice*.jsonl
 logs/dry*.jsonl
 logs/eval_scratch.jsonl
